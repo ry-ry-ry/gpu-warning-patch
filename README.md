@@ -30,7 +30,7 @@ If PowerShell refuses to run the script, start it with `powershell -ExecutionPol
 
 The sim raises the warning from native code. It reaches the UI as an ordinary notification (text key `SYSTEM.NOTIF_LOW_GPU_MEMORY_CAPACITY_DESC`), which the notifications page's JavaScript turns into a toast.
 
-The script adds one guard to the start of `NewNotification` and `UpdateNotificationData` in `Packages\fs-base-ui\html_ui\Global\lib.js` and `lib.bundle.js`:
+The script adds one guard to the start of `NewNotification` and `UpdateNotificationData` in `Packages\fs-base-ui\html_ui\Global\lib.js`, and in `lib.bundle.js` on versions that have it (1.9.36 removed it):
 
 ```js
 /*nogpuwarn*/if(/LOW_GPU_MEMORY|exceeds GPU memory/i.test(JSON.stringify(t)))return;
@@ -39,7 +39,7 @@ The script adds one guard to the start of `NewNotification` and `UpdateNotificat
 - **Any language.** It matches the text key, so it works whatever language the sim uses. The English text is a fallback.
 - **No toast, no sound.** It returns before the toast is created and before the sound plays.
 - **Backed up.** Each file is saved next to itself as `*.orig` before the first edit, and `-Revert` puts those back.
-- **Harmless to the package.** These UI files aren't in the package's file manifest, so editing them doesn't trip its integrity checks.
+- **Changes a listed file.** As of 1.9.36, the package's `layout.json` lists `lib.js` with its size, and the patched file is 168 bytes larger. Whether the sim checks this is untested. If the UI misbehaves after patching, run `-Revert`.
 
 ### Why not something else
 

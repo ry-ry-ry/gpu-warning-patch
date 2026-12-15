@@ -1,7 +1,7 @@
 # Suppresses the "Resource usage exceeds GPU memory capacity" toast in MSFS 2024
 # by dropping that one notification in the UI's NotificationsManager.
-# The in-game notifications page loads Global/lib.js; lib.bundle.js holds the same code for
-# other pages, so both are patched. All other notifications are untouched.
+# The in-game notifications page loads Global/lib.js. Versions before 1.9.36 also have
+# lib.bundle.js with the same code, patched too if present. All other notifications are untouched.
 # Re-run after every sim update (updates replace the files).
 #   .\Patch-GpuMemWarning.ps1            apply
 #   .\Patch-GpuMemWarning.ps1 -Revert    restore the backups
@@ -53,6 +53,9 @@ $anchors = @(
 
 foreach ($file in $files) {
     $backup = "$file.orig"
+
+    # Checked before -Revert too, so a leftover backup can't bring back a file the sim has dropped.
+    if (-not (Test-Path $file)) { Write-Host "Not in this sim version, skipped: $file"; continue }
 
     if ($Revert) {
         if (Test-Path $backup) { Copy-Item $backup $file -Force; Write-Host "Restored $file" }
